@@ -273,6 +273,27 @@ addEventListener('pointerdown',audioOn,true); addEventListener('click',audioOn,t
 const showMute=()=>{ $('snd').setAttribute('aria-pressed',!mute); $('snd').setAttribute('aria-label',mute?'Nyalakan suara':'Matikan suara'); $('snd').title=mute?'Nyalakan suara':'Matikan suara' };
 $('snd').addEventListener('click',()=>{ mute=!mute; if(out) out.gain.value=mute?0:.9; showMute(); play('angkat'); try{ localStorage.setItem('pilah-bisu',mute?'1':'0') }catch{} });
 showMute();
+// --- MUSIK LATAR ---
+const lagu=new Audio('assets/musik.mp3'); lagu.loop=true; lagu.volume=.35;
+let musik=true, mulai=false;
+document.head.insertAdjacentHTML('beforeend',`<style>
+header{white-space:nowrap}
+h1{font-size:clamp(18px,5.2vw,25px)}
+#prog{margin-left:auto;font-size:clamp(14px,4vw,17px)}
+#tmb{min-width:56px;height:44px;font-weight:600;color:var(--wine)}
+#vol{width:100px;height:44px;margin:0 6px 0 0;accent-color:var(--wine);cursor:pointer}
+@media(max-width:600px){#vol{display:none}}
+</style>`);
+$('prog').insertAdjacentHTML('afterend','<button id="tmb"></button><input id="vol" type="range" min="0" max="100" value="35" aria-label="Volume musik">');
+const aturMusik=()=>{
+  $('tmb').textContent=musik?'♪ On':'♪ Off'; $('tmb').setAttribute('aria-label',musik?'Matikan musik':'Nyalakan musik');
+  if(musik&&mulai&&!document.hidden) lagu.play().catch(()=>{}); else lagu.pause();
+};
+$('tmb').addEventListener('click',()=>{ musik=!musik; mulai=true; if(musik&&$('vol').value==='0'){ $('vol').value=35; lagu.volume=.35 } aturMusik() });
+$('vol').addEventListener('input',()=>{ lagu.volume=$('vol').value/100; musik=$('vol').value!=='0'; mulai=true; aturMusik() });
+$('go').addEventListener('click',()=>{ mulai=true; aturMusik() });
+document.addEventListener('visibilitychange',aturMusik);
+aturMusik();
 addEventListener('resize',layout);
 start(); veil(true);
 }
